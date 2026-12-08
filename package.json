@@ -1,32 +1,51 @@
 {
-  "name": "resolve-ai-backend",
+  "name": "libera-ai-backend",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "dist/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "tsx --test src/application/*.test.ts src/domain/*.test.ts src/infrastructure/storage/*.test.ts src/presentation/*.test.ts",
     "dev": "tsx watch --env-file=.env src/server.ts",
     "build": "tsc",
-    "start": "node dist/server.js"
+    "start": "node --env-file=.env dist/server.js",
+    "migration:run": "node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:run -d dist/infrastructure/database/data-source.js",
+    "seed:admin": "tsx --env-file=.env src/scripts/seed-admin.ts"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/AnaDascenzio/resolve-ai-backend.git"
+    "url": "git+https://github.com/AnaDascenzio/libera-ai-backend.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "bugs": {
-    "url": "https://github.com/AnaDascenzio/resolve-ai-backend/issues"
+    "url": "https://github.com/AnaDascenzio/libera-ai-backend/issues"
   },
-  "homepage": "https://github.com/AnaDascenzio/resolve-ai-backend#readme",
+  "homepage": "https://github.com/AnaDascenzio/libera-ai-backend#readme",
   "dependencies": {
-    "express": "^5.3.0"
+    "@aws-sdk/client-s3": "^3.1186.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "decimal.js": "^10.6.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "file-type": "^21.3.4",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^1.1.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.3.0",
     "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }

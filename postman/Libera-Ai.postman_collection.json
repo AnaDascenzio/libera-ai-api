@@ -1,0 +1,474 @@
+{
+  "info": {
+    "_postman_id": "b9ac9d47-bc87-4a46-964b-d84c7e9f56f7",
+    "name": "Libera Aí API",
+    "description": "Coleção de chamadas da API Libera Aí. Configure baseUrl; faça login para preencher accessToken. O token deve pertencer ao perfil exigido pelo endpoint. Para upload, selecione um arquivo PDF, JPG ou PNG de até 5 MB no campo arquivo.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "accessToken", "value": "" },
+    { "key": "clienteEmail", "value": "cliente@example.com" },
+    { "key": "clienteSenha", "value": "Cliente123" },
+    { "key": "clienteCpf", "value": "52998224725" },
+    { "key": "analistaEmail", "value": "analista@example.com" },
+    { "key": "analistaSenha", "value": "Analista123" },
+    { "key": "modalidadeId", "value": "" },
+    { "key": "solicitacaoId", "value": "" },
+    { "key": "responsavelId", "value": "" },
+    { "key": "documentoId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "00 - Infraestrutura",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "Documentação OpenAPI",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/docs"
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Autenticação",
+      "item": [
+        {
+          "name": "Cadastrar cliente",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Cliente Exemplo\",\n  \"cpf\": \"{{clienteCpf}}\",\n  \"email\": \"{{clienteEmail}}\",\n  \"senha\": \"{{clienteSenha}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/auth/cadastro"
+          }
+        },
+        {
+          "name": "Login cliente (salva accessToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login realizado', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('accessToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{clienteEmail}}\",\n  \"senha\": \"{{clienteSenha}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Login analista (salva accessToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login realizado', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('accessToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{analistaEmail}}\",\n  \"senha\": \"{{analistaSenha}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Consultar usuário autenticado",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Modalidades e simulação",
+      "item": [
+        {
+          "name": "Listar modalidades ativas (salva modalidadeId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const modalidades = pm.response.json();",
+                  "  if (modalidades.length) pm.collectionVariables.set('modalidadeId', modalidades[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/modalidades"
+          }
+        },
+        {
+          "name": "Simular crédito",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"modalidadeId\": \"{{modalidadeId}}\",\n  \"valorCentavos\": 100000,\n  \"prazo\": 12,\n  \"rendaMensalCentavos\": 300000\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/simulacoes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Solicitações",
+      "item": [
+        {
+          "name": "Criar solicitação (salva solicitacaoId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('solicitacaoId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"modalidadeId\": \"{{modalidadeId}}\",\n  \"valorSolicitadoCentavos\": 100000,\n  \"prazo\": 12,\n  \"finalidade\": \"Capital de giro\",\n  \"rendaMensalCentavos\": 300000\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/solicitacoes"
+          }
+        },
+        {
+          "name": "Listar solicitações (cliente ou analista)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/solicitacoes?page=1&limit=20&sort=-criadoEm"
+          }
+        },
+        {
+          "name": "Filtrar solicitações (analista)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/solicitacoes?page=1&limit=20&sort=-criadoEm&status=SOLICITADA&modalidade=PESSOAL&nivelRisco=BAIXO&valorMin=50000&valorMax=5000000&comprometimentoExcedido=false"
+          }
+        },
+        {
+          "name": "Consultar solicitação",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/solicitacoes/{{solicitacaoId}}"
+          }
+        },
+        {
+          "name": "Consultar histórico",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/solicitacoes/{{solicitacaoId}}/historico"
+          }
+        },
+        {
+          "name": "Cancelar solicitação (cliente)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observacao\": \"Não preciso mais do crédito\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/solicitacoes/{{solicitacaoId}}/cancelamento"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Fluxo do analista",
+      "item": [
+        {
+          "name": "Listar analistas ativos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const analistas = pm.response.json();",
+                  "  if (analistas.length) pm.collectionVariables.set('responsavelId', analistas[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/analistas"
+          }
+        },
+        {
+          "name": "Atribuir analista responsável",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"responsavelId\": \"{{responsavelId}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/solicitacoes/{{solicitacaoId}}/responsavel"
+          }
+        },
+        {
+          "name": "Classificar risco",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nivelRisco\": \"BAIXO\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/solicitacoes/{{solicitacaoId}}/risco"
+          }
+        },
+        {
+          "name": "Iniciar análise",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observacao\": \"Análise iniciada\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/solicitacoes/{{solicitacaoId}}/analise"
+          }
+        },
+        {
+          "name": "Solicitar documentação adicional",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descricao\": \"Envie os documentos necessários para análise.\",\n  \"tiposDocumentos\": [\"DOCUMENTO_IDENTIDADE\", \"COMPROVANTE_RENDA\"]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/solicitacoes/{{solicitacaoId}}/pendencias"
+          }
+        },
+        {
+          "name": "Aprovar com proposta",
+          "description": "Exige risco classificado e documentos de identidade e renda anexados. Se o comprometimento exceder 30%, observacao é obrigatória.",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valorAprovadoCentavos\": 100000,\n  \"taxaMensalPercentual\": \"2.0000\",\n  \"parcelas\": 12,\n  \"observacao\": \"Justificativa, se necessária para comprometimento acima de 30%\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/solicitacoes/{{solicitacaoId}}/aprovacao"
+          }
+        },
+        {
+          "name": "Reprovar solicitação",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Critérios de crédito não atendidos\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/solicitacoes/{{solicitacaoId}}/reprovacao"
+          }
+        },
+        {
+          "name": "Indicadores do dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/dashboard/indicadores?de=2026-01-01T00:00:00.000Z&ate=2026-12-31T23:59:59.000Z"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Proposta e pendência (cliente)",
+      "item": [
+        {
+          "name": "Responder pendência",
+          "description": "Antes de responder, envie um documento ou adicione um comentário público posterior à pendência.",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/solicitacoes/{{solicitacaoId}}/pendencias/resposta"
+          }
+        },
+        {
+          "name": "Aceitar proposta",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/solicitacoes/{{solicitacaoId}}/proposta/aceite"
+          }
+        },
+        {
+          "name": "Recusar proposta",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observacao\": \"Não aceito as condições da proposta\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/solicitacoes/{{solicitacaoId}}/proposta/recusa"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Documentos e comentários",
+      "item": [
+        {
+          "name": "Enviar documento (cliente)",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "tipo",
+                  "value": "DOCUMENTO_IDENTIDADE",
+                  "type": "text"
+                },
+                {
+                  "key": "arquivo",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/solicitacoes/{{solicitacaoId}}/documentos"
+          }
+        },
+        {
+          "name": "Listar documentos da solicitação",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const documentos = pm.response.json();",
+                  "  if (documentos.length) pm.collectionVariables.set('documentoId', documentos[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/solicitacoes/{{solicitacaoId}}/documentos"
+          }
+        },
+        {
+          "name": "Baixar documento",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/documentos/{{documentoId}}/download"
+          }
+        },
+        {
+          "name": "Adicionar comentário público",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Segue a informação solicitada.\",\n  \"interno\": false\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/solicitacoes/{{solicitacaoId}}/comentarios"
+          }
+        },
+        {
+          "name": "Adicionar comentário interno (analista)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Anotação interna da equipe de análise.\",\n  \"interno\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/solicitacoes/{{solicitacaoId}}/comentarios"
+          }
+        },
+        {
+          "name": "Listar comentários",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/solicitacoes/{{solicitacaoId}}/comentarios"
+          }
+        }
+      ]
+    }
+  ]
+}
