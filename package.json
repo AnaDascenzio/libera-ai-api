@@ -5,6 +5,7 @@
   "main": "dist/server.js",
   "scripts": {
     "test": "tsx --test src/application/*.test.ts src/domain/*.test.ts src/infrastructure/storage/*.test.ts src/presentation/*.test.ts",
+    "test:integration": "tsx --test src/integration/*.test.ts",
     "dev": "tsx watch --env-file=.env src/server.ts",
     "build": "tsc",
     "start": "node --env-file=.env dist/server.js",
